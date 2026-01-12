@@ -1668,6 +1668,11 @@
         "Standards": {
           "definition": "Mandatory specific technical requirements and configurations implementing policies. More detailed than policies. Specify minimum security baselines and technical controls.",
           "examples": ["Password standards (15 chars, complexity)", "Encryption standards (AES-256)", "Patch management standards", "Access control standards"]
+        },
+        "Procedures": {
+          "full": "Standard Operating Procedures (SOP)",
+          "definition": "Step-by-step instructions for performing specific tasks or processes consistently and correctly. More detailed than policies and standards. Provide tactical how-to guidance for day-to-day operations.",
+          "examples": ["User account creation procedure", "Backup and recovery procedures", "Incident response procedures", "Password reset procedures", "System hardening checklists"]
         }
       },
       "External Considerations": {

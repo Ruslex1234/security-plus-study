@@ -288,6 +288,62 @@
             transform: translateX(5px);
         }
 
+        .term-accordion-item {
+            margin-bottom: 10px;
+        }
+
+        .term-header {
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .expand-icon {
+            font-size: 0.8em;
+            color: var(--comptia-red);
+            margin-left: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .inline-definition {
+            background: #f9f9f9;
+            border-left: 3px solid var(--comptia-red);
+            padding: 15px;
+            margin: 0 0 0 20px;
+            border-radius: 0 5px 5px 0;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 500px;
+            }
+        }
+
+        .definition-content {
+            color: var(--comptia-dark);
+            line-height: 1.6;
+        }
+
+        .definition-content p {
+            margin: 0 0 10px 0;
+        }
+
+        .definition-content ul {
+            list-style-type: disc;
+        }
+
+        .definition-content li {
+            margin-bottom: 5px;
+        }
+
         /* Definition Side Panel */
         .definition-panel {
             position: fixed;
@@ -1740,10 +1796,45 @@
                 html += `<h3 style="margin-top: 30px; color: var(--comptia-dark);">${categoryKey}</h3>`;
 
                 category.forEach(term => {
-                    // Pass domain, objective, category, and term for precise lookup
+                    const termId = `term-${domainKey}-${objectiveKey}-${categoryKey}-${term}`.replace(/[^a-zA-Z0-9-]/g, '-');
+
+                    // Get definition if available
+                    let def = null;
+                    let hasDef = false;
+                    if (definitionsData[domainKey] &&
+                        definitionsData[domainKey][objectiveKey] &&
+                        definitionsData[domainKey][objectiveKey][categoryKey] &&
+                        definitionsData[domainKey][objectiveKey][categoryKey][term]) {
+                        def = definitionsData[domainKey][objectiveKey][categoryKey][term];
+                        hasDef = true;
+                    }
+
+                    // Create accordion-style term with inline definition
                     html += `
-                        <div class="sub-objective-item" onclick="showDefinition('${term}', '${domainKey}', '${objectiveKey}', '${categoryKey}')">
-                            ${highlightAcronyms(term)}
+                        <div class="term-accordion-item">
+                            <div class="sub-objective-item term-header" onclick="toggleInlineDefinition('${termId}')">
+                                ${highlightAcronyms(term)}
+                                <span class="expand-icon" id="icon-${termId}">▼</span>
+                            </div>
+                            <div class="inline-definition" id="${termId}" style="display: none;">
+                                ${hasDef ? `
+                                    <div class="definition-content">
+                                        <p><strong>Definition:</strong> ${def.definition}</p>
+                                        ${def.examples && def.examples.length > 0 ? `
+                                            <div style="margin-top: 10px;">
+                                                <strong>Examples:</strong>
+                                                <ul style="margin-top: 5px; margin-left: 20px;">
+                                                    ${def.examples.map(ex => `<li>${ex}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                ` : `
+                                    <div class="definition-content">
+                                        <p style="color: #888;">⚠️ Definition not yet available for "${term}"</p>
+                                    </div>
+                                `}
+                            </div>
                         </div>
                     `;
                 });
@@ -1751,6 +1842,20 @@
 
             html += `</div>`;
             contentArea.innerHTML = html;
+        }
+
+        // Toggle inline definition display
+        function toggleInlineDefinition(termId) {
+            const defDiv = document.getElementById(termId);
+            const icon = document.getElementById('icon-' + termId);
+
+            if (defDiv.style.display === 'none') {
+                defDiv.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                defDiv.style.display = 'none';
+                icon.textContent = '▼';
+            }
         }
 
         function showDefinition(term, domainKey, objectiveKey, categoryKey) {
@@ -3076,6 +3181,228 @@
                         </ul>
                     </div>
                 </div>
+
+                <!-- Data Roles -->
+                <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Data Roles & Responsibilities</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Role</th>
+                            <th>Data Owner</th>
+                            <th>Data Controller</th>
+                            <th>Data Processor</th>
+                            <th>Data Custodian/Steward</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Responsibility</strong></td>
+                            <td>Business ownership and classification</td>
+                            <td>Determines purpose and means of processing</td>
+                            <td>Processes data on behalf of controller</td>
+                            <td>Technical management and protection</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Authority</strong></td>
+                            <td>Accountable for data asset</td>
+                            <td>Legal responsibility for compliance</td>
+                            <td>Contractual obligations to controller</td>
+                            <td>Implements security controls</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Typical Role</strong></td>
+                            <td>Senior manager, department head</td>
+                            <td>Organization (GDPR context)</td>
+                            <td>Third-party service provider</td>
+                            <td>IT staff, system administrators</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Activities</strong></td>
+                            <td>Classification, access approval, retention policy</td>
+                            <td>Consent management, processing decisions, privacy notices</td>
+                            <td>Processing as instructed, security measures, breach notification</td>
+                            <td>Backups, encryption, access controls, monitoring</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Risk Management Strategies -->
+                <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Risk Management Strategies</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Strategy</th>
+                            <th>Transfer</th>
+                            <th>Accept</th>
+                            <th>Avoid</th>
+                            <th>Mitigate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Approach</strong></td>
+                            <td>Shift risk to third party</td>
+                            <td>Acknowledge and accept risk</td>
+                            <td>Eliminate risk by stopping activity</td>
+                            <td>Reduce likelihood or impact</td>
+                        </tr>
+                        <tr>
+                            <td><strong>When Used</strong></td>
+                            <td>Risk beyond internal capability</td>
+                            <td>Cost of mitigation > risk impact</td>
+                            <td>Risk too high, no acceptable mitigation</td>
+                            <td>Most common, cost-effective controls available</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Examples</strong></td>
+                            <td>Cybersecurity insurance, outsourcing, contracts</td>
+                            <td>Document acceptance, manage within tolerance</td>
+                            <td>Don't offer service, shut down system</td>
+                            <td>Firewalls, patching, training, backups</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cost</strong></td>
+                            <td>Insurance premiums, contract fees</td>
+                            <td>Low upfront, potential high loss</td>
+                            <td>Lost opportunity, operational impact</td>
+                            <td>Variable, depends on controls</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Residual Risk</strong></td>
+                            <td>Shared with third party</td>
+                            <td>Full risk remains</td>
+                            <td>Eliminated</td>
+                            <td>Reduced to acceptable level</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="comparison-view" style="margin-top: 15px;">
+                    <div class="comparison-item">
+                        <h3>Exemption vs Exception</h3>
+                        <ul>
+                            <li><strong>Exemption</strong>: Permanent waiver from security requirement (system cannot meet standard)</li>
+                            <li><strong>Exception</strong>: Temporary approval to operate outside policy (time-limited, specific reason)</li>
+                            <li>Both are forms of risk acceptance</li>
+                            <li>Both require formal approval and documentation</li>
+                            <li>Both require compensating controls</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Governance Documents -->
+                <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Governance Documents Hierarchy</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Policies</th>
+                            <th>Standards</th>
+                            <th>Procedures (SOP)</th>
+                            <th>Guidelines</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Level</strong></td>
+                            <td>Strategic (high-level)</td>
+                            <td>Tactical (technical specs)</td>
+                            <td>Operational (step-by-step)</td>
+                            <td>Advisory (best practices)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mandatory</strong></td>
+                            <td>Yes, enforceable</td>
+                            <td>Yes, specific requirements</td>
+                            <td>Yes, for specific tasks</td>
+                            <td>No, recommended only</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Detail Level</strong></td>
+                            <td>Broad objectives</td>
+                            <td>Technical minimums</td>
+                            <td>Detailed instructions</td>
+                            <td>General guidance</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Examples</strong></td>
+                            <td>Information Security Policy, AUP</td>
+                            <td>Password: 15 chars + complexity</td>
+                            <td>How to reset user password</td>
+                            <td>Password best practices tips</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Approval</strong></td>
+                            <td>Senior management</td>
+                            <td>IT/Security leadership</td>
+                            <td>Department managers</td>
+                            <td>Subject matter experts</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Agreements and Contracts -->
+                <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Agreements & Contracts</h3>
+                <table class="comparison-table" style="font-size: 0.85em;">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>SOW</th>
+                            <th>MSA</th>
+                            <th>SLA</th>
+                            <th>NDA</th>
+                            <th>MOU/MOA</th>
+                            <th>BPA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Full Name</strong></td>
+                            <td>Statement of Work</td>
+                            <td>Master Service Agreement</td>
+                            <td>Service Level Agreement</td>
+                            <td>Non-Disclosure Agreement</td>
+                            <td>Memorandum of Understanding/Agreement</td>
+                            <td>Business Partners Agreement</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Purpose</strong></td>
+                            <td>Define project scope and deliverables</td>
+                            <td>Framework for ongoing relationship</td>
+                            <td>Define service expectations and metrics</td>
+                            <td>Protect confidential information</td>
+                            <td>Express cooperation intent</td>
+                            <td>Define partnership structure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Binding</strong></td>
+                            <td>Yes, legal contract</td>
+                            <td>Yes, legal contract</td>
+                            <td>Yes (usually part of contract)</td>
+                            <td>Yes, legal contract</td>
+                            <td>MOU: Often non-binding; MOA: Usually binding</td>
+                            <td>Yes, legal contract</td>
+                        </tr>
+                        <tr>
+                            <td><strong>When Used</strong></td>
+                            <td>Specific projects</td>
+                            <td>Long-term vendor relationships</td>
+                            <td>Cloud services, managed services</td>
+                            <td>Before sharing sensitive data</td>
+                            <td>Partnerships, collaborations</td>
+                            <td>Joint ventures, partnerships</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Contents</strong></td>
+                            <td>Objectives, milestones, deliverables, timeline</td>
+                            <td>General terms, pricing, legal provisions</td>
+                            <td>Uptime %, response times, penalties</td>
+                            <td>What's confidential, duration, obligations</td>
+                            <td>Objectives, cooperation terms, responsibilities</td>
+                            <td>Profit sharing, governance, responsibilities</td>
+                        </tr>
+                    </tbody>
+                </table>
 
                 </div>
             `;
