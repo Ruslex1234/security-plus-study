@@ -2862,42 +2862,61 @@
                     </div>
                 </div>
 
+                <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Classic Quantitative Risk Analysis (Whitman)</h3>
                 <table class="comparison-table" style="margin-top: 15px;">
                     <thead>
                         <tr>
-                            <th>Metric</th>
-                            <th>SLE</th>
-                            <th>ARO</th>
-                            <th>ALE</th>
+                            <th style="width: 20%;">Component</th>
+                            <th style="width: 20%;">Abbreviation</th>
+                            <th style="width: 35%;">Definition</th>
+                            <th style="width: 25%;">Example</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Full Name</strong></td>
-                            <td>Single Loss Expectancy</td>
-                            <td>Annualized Rate of Occurrence</td>
-                            <td>Annualized Loss Expectancy</td>
+                            <td><strong>Asset Value</strong></td>
+                            <td><strong>AV</strong></td>
+                            <td>Value of the asset according to the organization</td>
+                            <td>Server worth $100,000</td>
                         </tr>
                         <tr>
-                            <td><strong>Definition</strong></td>
-                            <td>Cost of a single incident</td>
-                            <td>How often it happens per year</td>
-                            <td>Expected annual loss</td>
+                            <td><strong>Exposure Factor</strong></td>
+                            <td><strong>EF</strong></td>
+                            <td>Percentage of asset loss caused by identified threat</td>
+                            <td>60% damage (0.6)</td>
+                        </tr>
+                        <tr style="background-color: #fff8e1;">
+                            <td><strong>Single Loss Expectancy</strong></td>
+                            <td><strong>SLE</strong></td>
+                            <td>Potential loss if attack occurs<br><strong>Formula: AV × EF</strong></td>
+                            <td>$100,000 × 0.6 = <strong>$60,000</strong></td>
                         </tr>
                         <tr>
-                            <td><strong>Formula</strong></td>
-                            <td>Asset Value × Exposure Factor</td>
-                            <td>Based on historical data</td>
-                            <td>SLE × ARO</td>
+                            <td><strong>Annualized Rate of Occurrence</strong></td>
+                            <td><strong>ARO</strong></td>
+                            <td>Estimated frequency the threat will occur within a single year</td>
+                            <td>0.5 (once every 2 years)<br>or 2.0 (twice per year)</td>
                         </tr>
-                        <tr>
-                            <td><strong>Example</strong></td>
-                            <td>$50,000 per breach</td>
-                            <td>2 times per year</td>
-                            <td>$50,000 × 2 = $100,000/year</td>
+                        <tr style="background-color: #e8f5e9;">
+                            <td><strong>Annualized Loss Expectancy</strong></td>
+                            <td><strong>ALE</strong></td>
+                            <td>Expected annual monetary loss<br><strong>Formula: SLE × ARO</strong></td>
+                            <td>$60,000 × 0.5 = <strong>$30,000/year</strong></td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div style="margin-top: 15px; padding: 15px; background: #f0f7ff; border-left: 4px solid var(--comptia-red); border-radius: 5px;">
+                    <strong>📊 Complete Calculation Example:</strong>
+                    <ol style="margin: 10px 0 0 20px; line-height: 1.8;">
+                        <li><strong>Asset Value (AV)</strong>: Database server = $100,000</li>
+                        <li><strong>Exposure Factor (EF)</strong>: Ransomware causes 60% loss = 0.6</li>
+                        <li><strong>SLE</strong> = $100,000 × 0.6 = <span style="color: var(--comptia-red);"><strong>$60,000</strong></span></li>
+                        <li><strong>ARO</strong>: Ransomware expected 0.5 times/year (once every 2 years)</li>
+                        <li><strong>ALE</strong> = $60,000 × 0.5 = <span style="color: var(--comptia-red);"><strong>$30,000/year</strong></span></li>
+                        <li><strong>Decision</strong>: Security control costing $25,000/year is justified (< $30,000 ALE)</li>
+                    </ol>
+                </div>
 
                 <!-- Testing & Assessment -->
                 <h3 style="color: var(--comptia-red); margin-top: 25px; border-bottom: 2px solid var(--comptia-red); padding-bottom: 5px;">Security Testing</h3>
